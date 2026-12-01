@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030b19">
+<title>ASTA - Personal AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #102b50, #030b19 70%);
+  color: #d9f2ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px;
+}
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+
+.status {
+  color: #56bdff;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 30px;
+}
+
+.logo {
+  width: 175px;
+  height: 175px;
+  margin: auto;
+  border: 2px solid #168fff;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 0 25px #087dff, inset 0 0 25px #087dff;
+  position: relative;
+  animation: glow 3s infinite alternate;
+}
+
+.logo::before {
+  content: "";
+  position: absolute;
+  width: 205px;
+  height: 205px;
+  border: 1px solid #168fff;
+  border-radius: 50%;
+  opacity: .6;
+}
+
+.logo span {
+  font-size: 95px;
+  font-weight: bold;
+  color: #a9e7ff;
+  text-shadow: 0 0 25px #168fff;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 15px #087dff; }
+  to { box-shadow: 0 0 45px #087dff; }
+}
+
+h1 {
+  font-size: 43px;
+  letter-spacing: 8px;
+  margin: 25px 0 5px;
+  color: #a9e7ff;
+  text-shadow: 0 0 15px #168fff;
+}
+
+.tagline {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #70bce9;
+}
+
+.panel {
+  margin-top: 40px;
+  padding: 22px;
+  border: 1px solid #087dff;
+  border-radius: 18px;
+  background: rgba(3, 20, 42, .8);
+  box-shadow: 0 0 20px #073c75;
+}
+
+#status {
+  color: #76d5ff;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.mic {
+  width: 85px;
+  height: 85px;
+  border: 2px solid #168fff;
+  border-radius: 50%;
+  background: #092b51;
+  color: #a9e7ff;
+  font-size: 35px;
+  cursor: pointer;
+  box-shadow: 0 0 25px #087dff;
+}
+
+.mic:active {
+  transform: scale(.94);
+}
+
+.mic.listening {
+  background: #075c9e;
+  box-shadow: 0 0 35px #35c8ff;
+}
+
+#conversation {
+  min-height: 85px;
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #c5eaff;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: #598db9;
+  font-size: 11px;
+  margin-top: 22px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="status">● ASTA SYSTEM ONLINE</div>
+
+  <div class="logo">
+    <span>A</span>
+  </div>
+
+  <h1>ASTA</h1>
+
+  <div class="tagline">
+    ALWAYS HERE. ALWAYS WITH YOU.
+  </div>
+
+  <div class="panel">
+
+    <div id="status">Ready to assist you.</div>
+
+    <button class="mic" id="mic">🎙</button>
+
+    <div id="conversation">
+      Hello! I am ASTA.<br>
+      Tap the microphone and speak to me.
+    </div>
+
+  </div>
+
+  <div class="small">
+    PERSONAL AI ASSISTANT • VERSION 0.1
+  </div>
+
+</div>
+
+<script>
+const statusText = document.getElementById("status");
+const conversation = document.getElementById("conversation");
+const mic = document.getElementById("mic");
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition;
+let listening = false;
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Speech output unavailable.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const message = new SpeechSynthesisUtterance(text);
+  message.lang = "en-US";
+  message.rate = 1;
+  message.pitch = 1;
+
+  message.onstart = () => {
+    statusText.textContent = "ASTA IS SPEAKING";
+  };
+
+  message.onend = () => {
+    statusText.textContent = "Ready to assist you.";
+  };
+
+  speechSynthesis.speak(message);
+}
+
+function getResponse(input) {
+  const text = input.toLowerCase();
+
+  if (text.includes("hello") || text.includes("hi asta")) {
+    return "Hello! I am ASTA. How can I assist you today?";
+  }
+
+  if (text.includes("who are you")) {
+    return "I am ASTA, your personal AI assistant. Always here, always with you.";
+  }
+
+  if (text.includes("motivate")) {
+    return "Remember, progress comes from consistency. You do not have to be perfect. Just keep moving forward. Let's make today count!";
+  }
+
+  if (text.includes("good morning")) {
+    return "Good morning! A new day means a new opportunity to learn, improve and achieve your goals. Let's get started!";
+  }
+
+  if (text.includes("thank you")) {
+    return "You're welcome! I'm ready whenever you need assistance.";
+  }
+
+  return "I heard you say: " + input +
+    ". My full AI intelligence is not connected yet, but we are building it step by step!";
+}
+
+if (!SpeechRecognition) {
+  statusText.textContent =
+    "Speech recognition is not supported in this browser. Try Chrome.";
+  mic.disabled = true;
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    listening = true;
+    mic.classList.add("listening");
+    statusText.textContent = "LISTENING...";
+    conversation.textContent = "I'm listening. Speak now.";
+  };
+
+  recognition.onresult = (event) => {
+    const input = event.results[0][0].transcript;
+    const response = getResponse(input);
+
+    conversation.innerHTML =
+      "<strong>You:</strong> " + escapeHTML(input) +
+      "<br><br><strong>ASTA:</strong> " + escapeHTML(response);
+
+    speak(response);
+  };
+
+  recognition.onerror = (event) => {
+    statusText.textContent = "Voice error: " + event.error;
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    mic.classList.remove("listening");
+    if (!speechSynthesis.speaking) {
+      statusText.textContent = "Ready to assist you.";
+    }
+  };
+
+  mic.addEventListener("click", () => {
+    if (listening) {
+      recognition.stop();
+    } else {
+      speechSynthesis.cancel();
+      recognition.start();
+    }
+  });
+}
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+</script>
+
+</body>
+</html>
